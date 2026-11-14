@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import Seo from '../../components/Seo/Seo'
 import Breadcrumb from '../../components/Breadcrumb/Breadcrumb'
 import { breadcrumbJsonLd } from '../../utils/seo/siteConfig'
 import { rangePath, slugify } from '../../utils/seo/slugify'
 import { getRangeSeo } from '/data/seo'
+import { groupRanges } from './rangeFamilies'
 import './ProductsRedesign.scss'
 
 /**
@@ -34,13 +35,30 @@ import './ProductsRedesign.scss'
  *  - les cartes sont des surfaces claires bordées, avec une image en 4/3 et un
  *    survol qui soulève de 2 px au lieu de redimensionner.
  *
- * Le regroupement des gammes est repris tel quel de Products.jsx, y compris la
- * règle métier qui rattache « Tapis de laminoir » et « Bande Façonnage » à la
- * boulangerie industrielle. Comme dans la version actuelle, les listes restent
+ * Le regroupement des gammes, partagé avec la page d'accueil, est dans
+ * `rangeFamilies.js`, y compris la règle métier qui rattache « Tapis de
+ * laminoir » et « Bande Façonnage » à la boulangerie industrielle. Comme dans
+ * la version actuelle, les listes restent
  * présentes dans le document quand une famille est repliée : elles sont
  * masquées en CSS, jamais démontées, pour que les liens vers les pages gamme
  * demeurent explorables.
  */
+
+/** Marques de matériel dont nous référençons les pièces, par type de machine. */
+const MACHINES = [
+    {
+        machine: 'Fours',
+        brands: ['Abry', 'Bongard', 'Eurofours', 'Jolivet', 'Fringand', 'Guyon', 'Map', 'Pavailler', 'Polin', 'Real', 'Salva', 'Tagliavini', 'Technodif', 'Tibiletti', 'Werner'],
+    },
+    {
+        machine: 'Façonneuses',
+        brands: ['Bertrand-Puma', 'Bongard', 'Deleume', 'Gecoma', 'JAC', 'Lambert'],
+    },
+    {
+        machine: 'Lignes industrielles',
+        brands: ['Mecatherm', 'Werner', 'Kaak', 'Hein', 'Kemper', 'Benier'],
+    },
+];
 
 /** Chevron simple, orienté selon l'état de l'accordéon. */
 function Chevron({ open }) {
@@ -114,69 +132,7 @@ function SubGroup({ id, label, accent, ranges, open, onToggle }) {
 }
 
 export default function ProductsRedesign({ ranges }) {
-    const byCategory = (category) => ranges.filter((range) => range.category === category)
-
-    // La gamme industrielle regroupe la catégorie « indus » et deux produits
-    // rattachés à d'autres catégories mais commercialisés en industriel.
-    const industrialRanges = ranges.filter(
-        (range) =>
-            range.category === 'indus' ||
-            range.name === 'Tapis de laminoir' ||
-            range.name === 'Bande Façonnage',
-    )
-
-    const subGroups = [
-        { id: 'textile', label: 'Textiles et feutres', accent: 'green', ranges: byCategory('textile') },
-        { id: 'bande', label: 'Bandes transporteuses', accent: 'amber', ranges: byCategory('bande') },
-        { id: 'inox', label: 'Autres produits inox', accent: 'steel', ranges: byCategory('inox') },
-        { id: 'meca', label: 'Élévateur et enfourneur', accent: 'navy', ranges: byCategory('meca') },
-    ]
-
-    const families = [
-        {
-            id: 'artisanal',
-            label: 'Boulangerie artisanale',
-            short: 'Artisanale',
-            accent: 'green',
-            subGroups,
-            ranges: subGroups.flatMap((group) => group.ranges),
-        },
-        {
-            id: 'industriel',
-            label: 'Boulangerie industrielle',
-            short: 'Industrielle',
-            accent: 'navy',
-            ranges: industrialRanges,
-        },
-        {
-            id: 'autre',
-            label: 'Bandes transporteuses tout secteur',
-            short: 'Tout secteur',
-            accent: 'amber',
-            ranges: byCategory('autre'),
-        },
-        {
-            id: 'feutre',
-            label: 'Feutre industriel',
-            short: 'Feutre',
-            accent: 'green',
-            ranges: byCategory('feutre'),
-        },
-        {
-            id: 'chocolat',
-            label: 'Bandes de chocolaterie et biscuiterie',
-            short: 'Chocolaterie',
-            accent: 'steel',
-            ranges: byCategory('chocolat'),
-        },
-        {
-            id: 'service',
-            label: 'Nos services',
-            short: 'Services',
-            accent: 'navy',
-            ranges: byCategory('service'),
-        },
-    ]
+    const { families, subGroups } = groupRanges(ranges)
 
     // Tout est déplié au chargement : le visiteur voit l'étendue de la gamme
     // plutôt qu'une liste de titres fermés.
@@ -187,6 +143,14 @@ export default function ProductsRedesign({ ranges }) {
         return state;
     };
     const [isOpen, setIsOpen] = useState(allOpen)
+
+    // Arrivé depuis une vignette de l'accueil (`/gamme#famille-…`), le visiteur
+    // est conduit à sa famille : le navigateur ne le fait pas seul, la page
+    // étant rendue après le chargement des gammes.
+    const { hash } = useLocation()
+    useEffect(() => {
+        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    }, [])
 
     const toggle = (key) => setIsOpen((prev) => ({ ...prev, [key]: !prev[key] }))
 
@@ -283,6 +247,25 @@ export default function ProductsRedesign({ ranges }) {
                         </section>
                     ))}
                 </div>
+
+                <section className="pg-machines">
+                    <div className="pg-machines-inner">
+                        <h2>Nous référençons les produits de ces machines</h2>
+                        <div className="pg-machines-groups">
+                            {MACHINES.map((group) => (
+                                <div className="pg-machines-group" key={group.machine}>
+                                    <h3>{group.machine}</h3>
+                                    <p>{group.brands.join(' · ')}</p>
+                                </div>
+                            ))}
+                        </div>
+                        <p className="pg-machines-lead">
+                            Si votre machine ne figure pas dans cette liste, transmettez-nous les
+                            cotes de la pièce usée à changer&nbsp;: nous fabriquons sur mesure les
+                            produits pour s’adapter à toutes les machines.
+                        </p>
+                    </div>
+                </section>
             </main>
         </>
     );

@@ -421,6 +421,67 @@ $steel: #7d97a3; // $fourthColor assombri, illisible tel quel sur fond blanc
 
 /* ------------------------------------------------------------------ Largeurs */
 
+/* ------------------------------------------------------- Machines référencées */
+
+/* Bandeau sombre en clôture de page, collé au pied de page : il annule le
+   retrait bas de `.pg`. Un filet clair l'en distingue, les deux étant de la
+   même teinte. */
+.pg-machines {
+    margin: 56px 0 -64px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 72px 16px;
+    background-color: $ink;
+    color: #fff;
+
+    &-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    h2 {
+        font-family: var.$font1;
+        font-size: clamp(1.5rem, 4vw, 2.2rem);
+        line-height: 1.15;
+        text-align: center;
+        color: #fff;
+        margin: 0 auto 44px;
+        max-width: 52rem;
+        text-wrap: balance;
+    }
+
+    // Placé sous la liste : il répond au visiteur qui n'y a pas trouvé sa
+    // machine.
+    &-lead {
+        max-width: 44rem;
+        margin: 48px auto 0;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+    &-groups {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 34px;
+    }
+
+    &-group {
+        h3 {
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: $green;
+            margin-bottom: 12px;
+        }
+
+        p {
+            font-size: 1.12rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+        }
+    }
+}
+
 @media (min-width: 560px) {
     .pg-grid {
         grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -465,6 +526,10 @@ $steel: #7d97a3; // $fourthColor assombri, illisible tel quel sur fond blanc
 
 @media (min-width: 1100px) {
     .pg-hero h1 { font-size: 2.6rem; }
+}
+
+@media (min-width: 860px) {
+    .pg-machines-groups { grid-template-columns: repeat(3, 1fr); gap: 40px; }
 }
 
 /* Les animations de survol et de chevron restent une commodité : on les retire

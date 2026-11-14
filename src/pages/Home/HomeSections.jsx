@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import API from '../../utils/api/api';
 import AppContext from '../../context/AppContext';
 import artem from '/data/artem-data';
-import { rangePath, slugify } from '../../utils/seo/slugify';
+import { familyPath } from '../Products/rangeFamilies';
 
 /**
  * Briques de la page d'accueil.
@@ -11,13 +11,13 @@ import { rangePath, slugify } from '../../utils/seo/slugify';
  * Elles ont d'abord servi à composer plusieurs propositions de page d'accueil
  * à partir des mêmes éléments ; seule la proposition retenue subsiste, mais le
  * découpage est conservé : il garde `Home.jsx` lisible, et ces blocs — l'icône,
- * l'en-tête de section, la vignette de gamme, le tableau de compatibilité, le
- * bloc de contact — sont employés à plusieurs endroits de la page.
+ * l'en-tête de section, la vignette de famille, le bloc de contact — sont employés à plusieurs endroits de la page.
  */
 
 /** Jeu d'icônes maison : même grille, même épaisseur de trait partout. */
 const ICON_PATHS = {
     arrow: 'M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3',
+    chevronDown: 'm19.5 8.25-7.5 7.5-7.5-7.5',
     phone: 'M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293a.75.75 0 0 1-.83.286 12.035 12.035 0 0 1-7.143-7.143.75.75 0 0 1 .286-.83l1.293-.97c.363-.271.527-.734.417-1.173L6.826 3.11A1.125 1.125 0 0 0 5.735 2.25H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z',
     mail: 'M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75',
     pin: 'M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z',
@@ -61,49 +61,6 @@ export function useRanges() {
     return { ranges: ranges || [], loaded };
 }
 
-/**
- * Pièces d'usure les plus demandées, mises en avant en photo.
- *
- * L'élévateur colonne a laissé la place à la toile de repose pâtons : les cinq
- * premières cartes sont ainsi des textiles confectionnés, le cœur du métier, et
- * la dernière l'enfourneur, seul représentant de la partie mécanique.
- *
- * Les noms sont rapprochés de ceux du catalogue par leur slug et non par une
- * égalité de chaîne, pour qu'une majuscule ou un accent différents côté API ne
- * fassent pas disparaître silencieusement une carte.
- */
-export const FEATURED = [
-    'Toile enfourneur',
-    'Tapis de façonneuse',
-    'Toile de couche',
-    'Tapis de laminoir',
-    'Toile de repose pâtons',
-    'Enfourneur',
-];
-
-/** Gammes mises en avant, dans l'ordre de FEATURED, sans les introuvables. */
-export function featuredRanges(ranges) {
-    return FEATURED
-        .map((name) => ranges.find((range) => slugify(range.name) === slugify(name)))
-        .filter(Boolean);
-}
-
-/** Marques citées dans les descriptions de gamme, groupées par type de matériel. */
-export const COMPATIBILITY = [
-    {
-        machine: 'Fours',
-        brands: ['Abry', 'Bongard', 'Eurofours', 'Jolivet', 'Fringand', 'Guyon', 'Map', 'Pavailler', 'Polin', 'Real', 'Salva', 'Tagliavini', 'Technodif', 'Tibiletti', 'Werner'],
-    },
-    {
-        machine: 'Façonneuses',
-        brands: ['Bertrand-Puma', 'Bongard', 'Deleume', 'Gecoma', 'JAC', 'Lambert'],
-    },
-    {
-        machine: 'Lignes industrielles',
-        brands: ['Mecatherm', 'Werner', 'Kaak', 'Hein', 'Kemper', 'Benier'],
-    },
-];
-
 export const ACCOUNT_BENEFITS = [
     { icon: 'search', title: 'Le prix en un instant', body: 'Recherchez une référence et obtenez son tarif immédiatement, sans attendre un retour de notre part.' },
     { icon: 'tool', title: 'Des outils de définition', body: 'Déterminez vous-même la pièce dont vous avez besoin à partir des cotes relevées sur votre machine.' },
@@ -121,20 +78,20 @@ export function SectionHead({ title, children, light = false, align = 'center' }
     );
 }
 
-/** Vignette photo d'une gamme. */
-export function RangeCard({ range }) {
+/** Vignette photo d'une famille, menant à sa section de la page « Notre gamme ». */
+export function FamilyCard({ family }) {
     return (
         <li>
-            <Link className="hr-range-card" to={rangePath(range)}>
+            <Link className="hr-range-card" to={familyPath(family.id)}>
                 <img
-                    src={`/images/products/${range.image_link}`}
-                    alt={`${range.name} ARTEM`}
+                    src={`/images/products/${family.image}`}
+                    alt={`${family.label} ARTEM`}
                     loading="lazy"
                     width="420"
                     height="280"
                 />
                 <span className="hr-range-card-name">
-                    {range.name}
+                    {family.label}
                     <Icon name="arrow" />
                 </span>
             </Link>
@@ -142,46 +99,15 @@ export function RangeCard({ range }) {
     );
 }
 
-/** Liste dense de liens vers des gammes. */
-export function RangeLinks({ ranges }) {
-    return (
-        <ul className="hr-range-list">
-            {ranges.map((range) => (
-                <li key={range.id}>
-                    <Link to={rangePath(range)}>{range.name}</Link>
-                </li>
-            ))}
-        </ul>
-    );
-}
-
-/** Bandeau des marques compatibles. */
-export function Compatibility({ light = true }) {
-    return (
-        <section className={light ? 'hr-compat' : 'hr-compat hr-compat--pale'}>
-            <SectionHead title="Votre machine est dans la liste" light={light}>
-                Et si elle n’y est pas, transmettez-nous les cotes de la pièce usée :
-                nous fabriquons sur mesure, y compris pour des matériels modifiés.
-            </SectionHead>
-            <div className="hr-compat-groups">
-                {COMPATIBILITY.map((group) => (
-                    <div className="hr-compat-group" key={group.machine}>
-                        <h3>{group.machine}</h3>
-                        <p>{group.brands.join(' · ')}</p>
-                    </div>
-                ))}
-            </div>
-        </section>
-    );
-}
-
-/** Bloc de contact, clôture commune aux quatre propositions. */
-export function ContactBlock({ title = 'Parler à quelqu’un', lead }) {
+/** Bloc de contact, en clôture de la page. */
+export function ContactBlock() {
     return (
         <section className="hr-contact">
-            <h2>{title}</h2>
+            <h2>Nous contacter</h2>
             <p className="hr-contact-lead">
-                {lead || "Un doute sur une matière, une machine que vous ne savez pas identifier ? Appelez-nous, c’est souvent le plus rapide."}
+                Un doute sur une matière, une référence ou bien une machine&nbsp;? Nous
+                sommes joignables par mail ou par téléphone, et vous pouvez aussi venir sur
+                place aux horaires d’ouverture pour tout renseignement.
             </p>
             <ul className="hr-contact-list">
                 <li>
@@ -205,4 +131,4 @@ export function ContactBlock({ title = 'Parler à quelqu’un', lead }) {
     );
 }
 
-export { artem, rangePath };
+export { artem };

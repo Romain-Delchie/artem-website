@@ -180,8 +180,10 @@ $gutter: 20px;
     // Le premier écran se cale sur la hauteur réellement disponible : la
     // hauteur de la barre est publiée en variable CSS par l'en-tête, et `svh`
     // tient compte des barres d'outils mobiles, qui font varier 100vh.
-    min-height: calc(100vh - var(--hd-height, 7rem));
-    min-height: calc(100svh - var(--hd-height, 7rem));
+    // On retranche 130px pour que le haut de la section suivante dépasse en
+    // bas de l'écran : le visiteur voit qu'il y a une suite.
+    min-height: calc(100vh - var(--hd-height, 7rem) - 130px);
+    min-height: calc(100svh - var(--hd-height, 7rem) - 130px);
     padding: 64px $gutter 56px;
     background-color: $ink;
     overflow: hidden;
@@ -213,9 +215,10 @@ $gutter: 20px;
     }
 
     &-title {
-        max-width: 17ch;
-        font-size: clamp(2.1rem, 7vw, 4rem);
+        max-width: 34ch;
+        font-size: clamp(2.1rem, 6vw, 3.4rem);
         line-height: 1.06;
+        text-wrap: balance;
         font-weight: 700;
         margin-bottom: 22px;
 
@@ -226,10 +229,43 @@ $gutter: 20px;
     }
 
     &-lead {
-        max-width: 56ch;
+        max-width: 78ch;
         font-size: clamp(1rem, 2.4vw, 1.15rem);
         color: rgba(255, 255, 255, 0.86);
         margin-bottom: 34px;
+    }
+
+    // Les avantages du compte prolongent l'accroche : même corps, même teinte,
+    // puces à la couleur d'accent.
+    &-perks {
+        max-width: 78ch;
+        margin: -18px 0 34px;
+        font-size: clamp(1rem, 2.4vw, 1.15rem);
+        color: rgba(255, 255, 255, 0.86);
+
+        p { margin: 0 0 6px; }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            position: relative;
+            padding-left: 1.1em;
+
+            &::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 0.62em;
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: $actionBright;
+            }
+        }
     }
 
     &-actions {
@@ -237,6 +273,30 @@ $gutter: 20px;
         flex-wrap: wrap;
         gap: 14px;
         margin-bottom: 56px;
+    }
+
+    // Invite à descendre : la section tient tout le premier écran, rien
+    // n'indiquait qu'il y avait une suite.
+    &-scroll {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        margin-left: -20px;
+        border-radius: 50%;
+        color: rgba(255, 255, 255, 0.85);
+        transition: color 0.2s, background-color 0.2s;
+
+        .hr-icon { width: 28px; height: 28px; }
+
+        &:hover,
+        &:focus-visible {
+            color: $actionBright;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
     }
 
     &-proof {
@@ -269,12 +329,9 @@ $gutter: 20px;
 .hr-range {
     max-width: $maxWidth;
     margin: 0 auto;
-    padding: 84px $gutter;
-
-    &-loading {
-        text-align: center;
-        color: $inkSoft;
-    }
+    // Haut resserré : c'est cette section qui dépasse sous l'accroche, son
+    // titre doit apparaître dans la bande visible.
+    padding: 40px $gutter 84px;
 
     &-grid {
         display: grid;
@@ -282,7 +339,7 @@ $gutter: 20px;
         gap: 22px;
         list-style: none;
         padding: 0;
-        margin: 0 0 64px;
+        margin: 0 0 40px;
     }
 
     &-card {
@@ -336,89 +393,20 @@ $gutter: 20px;
         }
     }
 
-    &-rest {
-        padding-top: 34px;
-        border-top: 1px solid $line;
-
-        & + & { margin-top: 34px; }
-
-        h3 {
-            font-size: 1.05rem;
-            margin-bottom: 18px;
-            color: $inkSoft;
-            font-weight: 600;
-        }
-    }
-
-    &-list {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 2px 28px;
-        list-style: none;
-        padding: 0;
+    &-all {
         margin: 0;
-
-        li {
-            border-bottom: 1px solid $line;
-        }
-
-        a {
-            display: block;
-            padding: 11px 2px;
-            color: $ink;
-            text-decoration: none;
-            font-size: 0.97rem;
-            // Le décalage au survol passe par transform : animer padding-left
-            // déclencherait un recalcul de mise en page à chaque image.
-            transition: color 0.2s ease,
-                        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-
-            &:hover {
-                color: $action;
-                transform: translateX(8px);
-            }
-        }
-    }
-}
-
-/* ----------------------------------------------------------- Compatibilité */
-
-.hr-compat {
-    padding: 80px $gutter;
-    background-color: $ink;
-
-    &-groups {
-        max-width: $maxWidth;
-        margin: 0 auto;
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 34px;
-    }
-
-    &-group {
-        h3 {
-            font-size: 0.82rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: $actionBright;
-            margin-bottom: 12px;
-        }
-
-        p {
-            font-size: 1.12rem;
-            line-height: 1.6;
-            color: rgba(255, 255, 255, 0.9);
-        }
+        text-align: center;
     }
 }
 
 /* ------------------------------------------------------------------ Étapes */
 
+// Fond gris clair sur toute la largeur : la section suit « Quelle pièce
+// cherchez-vous ? », blanche, et l'aplat marque la séparation. Le contenu garde
+// la largeur des autres sections grâce à la marge intérieure latérale.
 .hr-steps {
-    max-width: $maxWidth;
-    margin: 0 auto;
-    padding: 84px $gutter;
+    padding: 84px max(#{$gutter}, calc((100% - #{$maxWidth}) / 2 + #{$gutter}));
+    background-color: $paperAlt;
     text-align: center;
 
     &-list {
@@ -454,7 +442,7 @@ $gutter: 20px;
         width: 34px;
         height: 34px;
         border-radius: 50%;
-        background-color: $paperAlt;
+        background-color: $paper;
         color: $action;
         font-family: var.$font1;
         font-size: 0.95rem;
@@ -602,10 +590,11 @@ $gutter: 20px;
 
 /* ----------------------------------------------------------------- Contact */
 
+// Même aplat gris pleine largeur que « Obtenir un devis », pour la distinguer
+// de la présentation de l'atelier, blanche, qui la précède.
 .hr-contact {
-    max-width: $maxWidth;
-    margin: 0 auto;
-    padding: 84px $gutter 96px;
+    padding: 84px max(#{$gutter}, calc((100% - #{$maxWidth}) / 2 + #{$gutter})) 96px;
+    background-color: $paperAlt;
     text-align: center;
 
     h2 {
@@ -660,7 +649,6 @@ $gutter: 20px;
 }
 
 @media (min-width: 640px) {
-    .hr-range-list { grid-template-columns: repeat(2, 1fr); }
     .hr-contact-list { grid-template-columns: repeat(2, 1fr); justify-items: start; }
 }
 
@@ -674,8 +662,6 @@ $gutter: 20px;
     }
 
     .hr-range-grid { grid-template-columns: repeat(3, 1fr); gap: 26px; }
-    .hr-range-list { grid-template-columns: repeat(3, 1fr); }
-    .hr-compat-groups { grid-template-columns: repeat(3, 1fr); gap: 40px; }
     .hr-steps-list { grid-template-columns: repeat(3, 1fr); gap: 44px; }
     .hr-about { grid-template-columns: 1.15fr 1fr; gap: 56px; padding: 96px $gutter; }
 
@@ -706,6 +692,15 @@ $gutter: 20px;
     .hr-hero-lead { animation-delay: 0.08s; }
     .hr-hero-actions { animation-delay: 0.16s; }
     .hr-hero-proof { animation-delay: 0.24s; }
+
+    // Seule exception à l'animation unique : la flèche oscille doucement
+    // pour signaler qu'on peut descendre.
+    .hr-hero-scroll { animation: hr-nudge 2s ease-in-out 1.2s infinite; }
+}
+
+@keyframes hr-nudge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
 }
 
 @keyframes hr-rise {
@@ -729,6 +724,16 @@ $gutter: 20px;
    spécificité égale, seule la position dans le fichier départage.
    ------------------------------------------------------------------------ */
 
+/* Écrans jusqu'à 1000px de haut — portables et écrans de bureau courants.
+   Les preuves sont retirées pour que la section suivante dépasse sous
+   l'accroche ; « 40 ans » et « toutes marques » restent dans le chapeau. */
+@media (max-height: 1000px) {
+    .hr-hero {
+        &-actions { margin-bottom: 0; }
+        &-proof { display: none; }
+    }
+}
+
 /* Écrans peu hauts — portables 13 pouces, fenêtres réduites. L'accroche se
    resserre pour tenir dans le premier écran au lieu d'être coupée par le bas.
    Les trois preuves passent en ligne : on garde l'information en abandonnant
@@ -736,32 +741,24 @@ $gutter: 20px;
 @media (max-height: 820px) {
     .hr-hero {
         padding-top: 32px;
-        padding-bottom: 28px;
+        padding-bottom: 52px; // place de la flèche de défilement
 
         &-title { font-size: clamp(1.7rem, 4.6vw, 2.5rem); margin-bottom: 12px; }
         &-lead { font-size: 0.99rem; margin-bottom: 20px; }
-        &-actions { margin-bottom: 22px; gap: 10px; }
-
-        &-proof {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px 22px;
-            padding-top: 16px;
-
-            dt { font-size: 0.95rem; margin-bottom: 0; }
-            dd { display: none; }
-        }
+        &-perks { font-size: 0.99rem; margin: -12px 0 20px; }
+        &-actions { gap: 10px; }
     }
 }
 
 @media (max-height: 640px) {
     .hr-hero {
         padding-top: 20px;
-        padding-bottom: 18px;
+        padding-bottom: 46px; // place de la flèche de défilement
 
         &-title { font-size: clamp(1.5rem, 4vw, 2.05rem); }
         &-lead { font-size: 0.94rem; margin-bottom: 16px; }
-        &-proof { display: none; }
+        &-perks { font-size: 0.94rem; margin: -10px 0 16px; }
+        &-scroll { bottom: 4px; }
     }
 }
 

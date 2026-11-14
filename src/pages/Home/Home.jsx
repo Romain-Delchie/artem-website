@@ -5,9 +5,10 @@ import API from '../../utils/api/api'
 import Loading from '../../components/Loading/Loading'
 import Seo from '../../components/Seo/Seo'
 import {
-    Icon, useRanges, featuredRanges, SectionHead, RangeCard, RangeLinks,
-    Compatibility, ContactBlock, ACCOUNT_BENEFITS,
+    Icon, useRanges, SectionHead, FamilyCard,
+    ContactBlock, ACCOUNT_BENEFITS,
 } from './HomeSections'
+import { FAMILIES } from '../Products/rangeFamilies'
 import { SITE_URL, organizationJsonLd, localBusinessJsonLd } from '../../utils/seo/siteConfig'
 import './Home.scss'
 
@@ -15,8 +16,8 @@ import './Home.scss'
  * Page d'accueil.
  *
  * Le visiteur arrive le plus souvent parce qu'une pièce a lâché, et la page le
- * reconnaît : photographie de fournil, gamme en vignettes, preuve de
- * compatibilité avec les matériels du marché. Ce qu'elle met en premier, c'est
+ * reconnaît : photographie de fournil, familles de la gamme en vignettes. Ce
+ * qu'elle met en premier, c'est
  * l'accès direct aux tarifs par un compte professionnel ; la demande de devis
  * vient en second appel.
  *
@@ -25,7 +26,7 @@ import './Home.scss'
  * remplaçaient ont été supprimées ; l'historique git les conserve.
  *
  * Les briques employées par plusieurs sections — icônes, en-tête de section,
- * vignette de gamme, tableau de compatibilité, bloc de contact — sont dans
+ * vignette de famille, bloc de contact — sont dans
  * `HomeSections.jsx`, et toute la feuille de style de la page dans `Home.scss`.
  */
 
@@ -61,7 +62,7 @@ const QUOTE_STEPS = [
 export default function Home() {
     const [isLoaded, setIsLoaded] = useState(false)
     const [presentations, setPresentations] = useState()
-    const { ranges, loaded } = useRanges()
+    const { ranges } = useRanges()
     const { user } = useContext(AppContext)
 
     useEffect(() => {
@@ -77,12 +78,6 @@ export default function Home() {
         return <Loading />
     }
 
-    const featured = featuredRanges(ranges);
-    const featuredIds = new Set(featured.map((range) => range.id));
-    const others = ranges
-        .filter((range) => !featuredIds.has(range.id) && range.category !== 'service')
-        .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-    const services = ranges.filter((range) => range.category === 'service');
     const intro = presentations?.[0];
 
     /*
@@ -154,17 +149,25 @@ export default function Home() {
                     <div className="hr-hero-media" aria-hidden="true" />
                     <div className="hr-hero-inner">
                         <h1 className="hr-hero-title">
-                            Le fabricant de vos toiles,<br />
-                            <em>tapis et bandes de fournil</em>
+                            Votre fabricant de textiles techniques,<br />
+                            <em>bandes transporteuses et machines d'enfournement pour la boulangerie</em>
                         </h1>
                         <p className="hr-hero-lead">
                             Depuis plus de quarante ans, nous confectionnons dans notre atelier
                             de Montévrain les pièces d’usure des boulangeries françaises, aux
                             cotes de votre matériel et pour toutes les marques.
-                            {isLogged
-                                ? ' Vos tarifs et vos devis sont dans votre espace.'
-                                : ' Avec un compte professionnel, vous accédez directement aux tarifs et éditez vos devis vous-même.'}
+                            {isLogged && ' Vos tarifs et vos devis sont dans votre espace.'}
                         </p>
+                        {!isLogged && (
+                            <div className="hr-hero-perks">
+                                <p>Le compte professionnel vous permet&nbsp;:</p>
+                                <ul>
+                                    <li>d’accéder directement à notre catalogue de produits standard pour la boulangerie artisanale et à leurs tarifs&nbsp;;</li>
+                                    <li>d’éditer vos devis vous-même et de passer commande&nbsp;;</li>
+                                    <li>de garder l’historique de vos devis.</li>
+                                </ul>
+                            </div>
+                        )}
                         <div className="hr-hero-actions">
                             {!isLogged && (
                                 <>
@@ -217,39 +220,37 @@ export default function Home() {
                             </div>
                         </dl>
                     </div>
+                    <a
+                        className="hr-hero-scroll"
+                        href="#pieces"
+                        aria-label="Voir la suite de la page"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            document.getElementById('pieces')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                    >
+                        <Icon name="chevronDown" />
+                    </a>
                 </section>
 
-                <section className="hr-range">
+                <section className="hr-range" id="pieces">
                     <SectionHead title="Quelle pièce cherchez-vous ?">
-                        Les pièces que l’on nous demande le plus souvent, en photo. Le
-                        catalogue complet compte {ranges.length || 36} gammes, du textile de
+                        Découvrez nos produits, nos matières et nos services adaptés à
+                        chaque secteur d’activité. Le catalogue complet compte {ranges.length || 36} gammes, du textile de
                         fournil à la bande transporteuse et aux machines d’enfournement.
                     </SectionHead>
 
-                    {!loaded && <p className="hr-range-loading">Chargement de la gamme…</p>}
+                    <ul className="hr-range-grid">
+                        {FAMILIES.map((family) => <FamilyCard key={family.id} family={family} />)}
+                    </ul>
 
-                    {featured.length > 0 && (
-                        <ul className="hr-range-grid">
-                            {featured.map((range) => <RangeCard key={range.id} range={range} />)}
-                        </ul>
-                    )}
-
-                    {others.length > 0 && (
-                        <div className="hr-range-rest">
-                            <h3>Le reste du catalogue</h3>
-                            <RangeLinks ranges={others} />
-                        </div>
-                    )}
-
-                    {services.length > 0 && (
-                        <div className="hr-range-rest">
-                            <h3>Nos interventions</h3>
-                            <RangeLinks ranges={services} />
-                        </div>
-                    )}
+                    <p className="hr-range-all">
+                        <Link className="hr-btn hr-btn--accent" to="/gamme">
+                            Voir tout le catalogue
+                            <Icon name="arrow" />
+                        </Link>
+                    </p>
                 </section>
-
-                <Compatibility />
 
                 <section className="hr-steps">
                     <SectionHead title="Obtenir un devis">
