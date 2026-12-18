@@ -234,7 +234,7 @@ export default function Home() {
                 </section>
 
                 <section className="hr-range" id="pieces">
-                    <SectionHead title="Quelle pièce cherchez-vous ?">
+                    <SectionHead title="Quel est votre secteur d’activité ?">
                         Découvrez nos produits, nos matières et nos services adaptés à
                         chaque secteur d’activité. Le catalogue complet compte {ranges.length || 36} gammes, du textile de
                         fournil à la bande transporteuse et aux machines d’enfournement.

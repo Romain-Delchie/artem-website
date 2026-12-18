@@ -21,7 +21,7 @@ import './HeaderRedesign.scss';
 /** Liens de navigation principaux, dans l'ordre du parcours attendu. */
 const NAV_LINKS = [
     { to: '/', label: 'Accueil', end: true },
-    { to: '/gamme', label: 'Votre secteur d’activité' },
+    { to: '/gamme', label: 'Notre gamme' },
     { to: '/entreprise', label: 'Notre entreprise' },
     { to: '/contact', label: 'Contact' },
 ];

@@ -8,8 +8,8 @@
  */
 export const FAMILIES = [
     { id: 'artisanal', label: 'Boulangerie artisanale', short: 'Artisanale', accent: 'green', image: 'te.jpg' },
-    { id: 'industriel', label: 'Boulangerie industrielle', short: 'Industrielle', accent: 'navy', image: 'arbake.jpg' },
-    { id: 'autre', label: 'Bandes transporteuses tout secteur', short: 'Tout secteur', accent: 'amber', image: 'bande-indus.jpg' },
+    { id: 'industriel', label: 'Boulangerie industrielle', short: 'Industrielle', accent: 'navy', image: 'boulangerie-industrielle.jpg' },
+    { id: 'autre', label: 'Bandes transporteuses et convoyeurs', short: 'Tout secteur', accent: 'amber', image: 'bandes-convoyeurs.jpg' },
     { id: 'feutre', label: 'Feutre industriel', short: 'Feutre', accent: 'green', image: 'feutre-indus.jpg' },
     { id: 'chocolat', label: 'Bandes de chocolaterie et biscuiterie', short: 'Chocolaterie', accent: 'steel', image: 'chocolat.jpg' },
     { id: 'service', label: 'Nos services', short: 'Services', accent: 'navy', image: 'montage.jpg' },
